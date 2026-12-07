@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A summer evening — animated street</title>
+<link rel="stylesheet" href="site/crowd.css">
+<style>
+html,body{margin:0;background:#fff;color:#161616;font-family:system-ui}
+#stage{position:sticky;top:0;height:100vh;overflow:hidden}
+#cap{position:absolute;left:50%;transform:translateX(-50%);bottom:6%;width:min(760px,86%);background:#ffffffdd;border-top:3px solid #1846A3;padding:14px 18px}
+#cap h2{font:400 26px/1.15 Georgia,serif;margin:0 0 6px}
+#cap p{margin:0;font-size:15px;color:#3a3a36}
+#runway{height:520vh}
+.skip{position:absolute;left:16px;top:12px;font:600 13px system-ui;color:#1846A3}
+</style></head>
+<body>
+<a class="skip" href="index.html?embed=voices">Open the full page</a>
+<div id="stage">
+  <div data-heat-crowd></div>
+  <div id="cap"><h2>A summer evening</h2><p>Along the same Leeds street, people are winding down for the night. Their homes may cool at different speeds.</p></div>
+</div>
+<div id="runway"></div>
+<script src="site/crowd.js"></script>
+<script>
+/* AUTO-SCROLL this document's runway so crowd.js advances through its beats.
+   No listeners on the parent page: the StoryMap keeps its own scroll. */
+(function(){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const STEP=reduced?5200:3800;
+  const runway=document.getElementById('runway');
+  const cap=document.getElementById('cap');
+  const BEATS=[
+    ["A summer evening","Along the same Leeds street, people are winding down for the night. Their homes may cool at different speeds."],
+    ["A parent and a child","Upstairs, a child turns over the pillow. The parent stays by the bed, waiting for the room to cool."],
+    ["An older resident","Across the street, an older resident settles with a glass of water. Reaching a cooler room is harder when moving around takes effort."],
+    ["A resident changes their routine","Someone with a breathing condition changes when they open the window and when they go out."],
+    ["A household pet","A dog settles on a cooler patch of floor."],
+    ["Same city. Different evenings.","Why does heat linger in one home while another cools? Start with the streets outside."]
+  ];
+  const t0=Date.now(); let last=-1;
+  function tick(){
+    const n=Math.floor((Date.now()-t0)/STEP)%BEATS.length;
+    if(n===last) return; last=n;
+    const max=Math.max(0, document.documentElement.scrollHeight-innerHeight);
+    window.scrollTo(0, max*(n/(BEATS.length-1)));
+    cap.querySelector('h2').textContent=BEATS[n][0];
+    cap.querySelector('p').textContent=BEATS[n][1];
+  }
+  setInterval(tick,400); tick();
+})();
+</script></body></html>

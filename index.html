@@ -309,9 +309,10 @@ for (const [id, file, alt, caption] of figures) {
   const id=new URLSearchParams(location.search).get('embed');
   const ch=CH.find(c=>c.id===id); if(!ch) return;
   const total=ch.steps.length; let i=0;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   // AUTOPLAY ONLY. No wheel/touch/key listeners: the parent page keeps its scroll.
-  if(!reduced) setInterval(()=>{ i=(i+1)%total; setScene(id,i,true); }, 3600);
+  // Always runs; a slower interval if the reader asked for less motion.
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setInterval(()=>{ i=(i+1)%total; setScene(id,i,true); }, reduced?5200:3600);
 })();
 </script>
 </body></html>

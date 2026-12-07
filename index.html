@@ -309,10 +309,17 @@ for (const [id, file, alt, caption] of figures) {
   const id=new URLSearchParams(location.search).get('embed');
   const ch=CH.find(c=>c.id===id); if(!ch) return;
   const total=ch.steps.length; let i=0;
-  // AUTOPLAY ONLY. No wheel/touch/key listeners: the parent page keeps its scroll.
-  // Always runs; a slower interval if the reader asked for less motion.
+  // SCENE FROM WALL CLOCK: robust to the host remounting this iframe.
+  // No wheel/touch/key listeners, so the parent page keeps its own scroll.
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setInterval(()=>{ i=(i+1)%total; setScene(id,i,true); }, reduced?5200:3600);
+  const STEP=reduced?5200:3600;
+  const t0=Date.now();
+  function tick(){
+    const n=Math.floor((Date.now()-t0)/STEP)%total;
+    if(n!==i){ i=n; setScene(id,i,true); }
+  }
+  setInterval(tick, 400);
+  tick();
 })();
 </script>
 </body></html>

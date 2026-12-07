@@ -1,0 +1,33 @@
+{
+  "source": "ONS Census 2021, TS007 via Nomis",
+  "url": "https://www.nomisweb.co.uk/datasets/c2021ts007",
+  "geography": "Leeds local authority, E08000035",
+  "source_file": "census2021-ts007-ltla.csv",
+  "total": 811950,
+  "bands": [
+    {
+      "label": "0\u20134",
+      "count": 46801
+    },
+    {
+      "label": "5\u201317",
+      "count": 123839
+    },
+    {
+      "label": "18\u201339",
+      "count": 274081
+    },
+    {
+      "label": "40\u201364",
+      "count": 240465
+    },
+    {
+      "label": "65\u201379",
+      "count": 91959
+    },
+    {
+      "label": "80+",
+      "count": 34805
+    }
+  ]
+}

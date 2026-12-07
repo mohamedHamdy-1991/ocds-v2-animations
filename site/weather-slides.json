@@ -1,0 +1,26 @@
+[
+  {
+    "image": "assets/researcher.png",
+    "title": "Start with the same home",
+    "copy": "Mohamed uses a computer model to estimate how warm a home might get. To run it, he needs to tell the computer what is happening outside.",
+    "alt": "Mohamed beside a laptop and a small model of a red-brick bungalow."
+  },
+  {
+    "image": "assets/weather/file.png",
+    "title": "Give the model a test summer",
+    "copy": "A weather file describes outdoor conditions hour by hour. It gives the model a starting point for testing how a home responds through a hot summer.",
+    "alt": "Mohamed opens a folder of weather records beside a clock, with sun, cloud and wind symbols."
+  },
+  {
+    "image": "assets/weather/microclimate.png",
+    "title": "Look at the streets around the home",
+    "copy": "The weather close to a home is its microclimate. Trees, buildings and paved ground help shape it. The study used outdoor sensors to see how local air temperatures differed from the reference.",
+    "alt": "A street of close-packed red-brick terraces beside a more open, tree-lined area, with an outdoor sensor."
+  },
+  {
+    "image": "assets/weather/simulation.png",
+    "title": "Test the house again with local weather",
+    "copy": "One run uses the standard test summer. The other uses weather adjusted using evidence from Leeds. The house stays the same, so the next chapter can show how the choice of weather affects its modelled bedroom.",
+    "alt": "Two weather folders, one blue and one red, sit beside the same model bungalow and laptop."
+  }
+]

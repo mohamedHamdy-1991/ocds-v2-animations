@@ -29,26 +29,51 @@ body.nocap .street-current{display:none!important}
   const qp=new URLSearchParams(location.search);
   if(qp.get('nocap')==='1') document.body.classList.add('nocap');
   const beats=document.querySelectorAll('.street-beat');
+  const nStops=beats.length;
   const stopParam=qp.get('stop');
-  const target=stopParam!==null ? Math.min(beats.length-1, Math.max(0, parseInt(stopParam,10)||0)) : 0;
-  const prev=Math.max(0, target-1);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function setP(val){
     window.__STREET_PROGRESS=val;
     dispatchEvent(new Event('street-progress'));
   }
-  setP(prev);
-  if(target!==prev && !reduced){
-    const dur=650, t0=performance.now();
-    function anim(now){
-      const u=Math.min(1, (now-t0)/dur);
-      const ease=u*u*(3-2*u);
-      setP(prev+(target-prev)*ease);
-      if(u<1) requestAnimationFrame(anim);
+  if(stopParam!==null && qp.get('auto')!=='1'){
+    const target=Math.min(nStops-1, Math.max(0, parseInt(stopParam,10)||0));
+    const prev=Math.max(0, target-1);
+    setP(prev);
+    if(target!==prev && !reduced){
+      const dur=650, t0=performance.now();
+      function anim(now){
+        const u=Math.min(1, (now-t0)/dur);
+        const ease=u*u*(3-2*u);
+        setP(prev+(target-prev)*ease);
+        if(u<1) requestAnimationFrame(anim);
+      }
+      requestAnimationFrame(anim);
+    } else {
+      setP(target);
     }
-    requestAnimationFrame(anim);
-  } else {
-    setP(target);
+    return;
   }
+  // Smooth wall-clock autoplay across all 8 stops (zero wheel/touch capture)
+  const HOLD=reduced?5000:3200;
+  const TRANS=reduced?0:700;
+  const CYCLE=HOLD+TRANS;
+  function loop(){
+    const totalMs=Date.now();
+    const stepPos=(totalMs%(nStops*CYCLE))/CYCLE;
+    const idx=Math.floor(stepPos);
+    const frac=stepPos-idx;
+    const transFrac=HOLD/CYCLE;
+    let p=idx;
+    if(frac>transFrac && TRANS>0){
+      const u=Math.min(1,(frac-transFrac)/(1-transFrac));
+      const ease=u*u*(3-2*u);
+      const next=(idx+1)%nStops;
+      p=next===0 ? idx*(1-ease) : idx+ease;
+    }
+    setP(p);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
 })();
 </script></body></html>

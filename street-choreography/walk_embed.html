@@ -1,0 +1,54 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walk past eight Leeds homes</title>
+<link rel="stylesheet" href="street.css">
+<style>
+html,body{margin:0;height:100vh;background:#fff;overflow:hidden}
+.street-walk{max-width:none;padding:0;height:100vh;pointer-events:none}
+.street-pin{position:fixed;inset:0;height:100vh;min-height:0;z-index:1}
+.street-steps,.street-note{display:none!important}
+body.nocap .street-current{display:none!important}
+</style></head><body>
+<div class="street-walk">
+  <div class="street-pin" aria-hidden="true"><div class="street-watermark"></div>
+    <canvas class="street-canvas"></canvas><div class="street-current"></div>
+  </div>
+  <div class="street-steps">
+    <div class="street-beat" data-home="Back-to-back terrace" data-era="Shared walls" data-resident="3"></div>
+    <div class="street-beat" data-home="Mid-terrace" data-era="In the middle" data-resident="0"></div>
+    <div class="street-beat" data-home="End-terrace" data-era="At the end" data-resident="5"></div>
+    <div class="street-beat" data-home="Semi-detached" data-era="A shared side" data-resident="1"></div>
+    <div class="street-beat" data-home="Compact detached" data-era="Open on every side" data-resident="7"></div>
+    <div class="street-beat" data-home="Bungalow" data-era="Rooms under the roof" data-resident="2"></div>
+    <div class="street-beat" data-home="Low-rise flat" data-era="Homes stacked" data-resident="6"></div>
+    <div class="street-beat" data-home="High-rise flat" data-era="Higher above the street" data-resident="11"></div>
+  </div>
+</div>
+<script src="street.js"></script>
+<script>
+(function(){
+  const qp=new URLSearchParams(location.search);
+  if(qp.get('nocap')==='1') document.body.classList.add('nocap');
+  const beats=document.querySelectorAll('.street-beat');
+  const stopParam=qp.get('stop');
+  const target=stopParam!==null ? Math.min(beats.length-1, Math.max(0, parseInt(stopParam,10)||0)) : 0;
+  const prev=Math.max(0, target-1);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setP(val){
+    window.__STREET_PROGRESS=val;
+    dispatchEvent(new Event('street-progress'));
+  }
+  setP(prev);
+  if(target!==prev && !reduced){
+    const dur=650, t0=performance.now();
+    function anim(now){
+      const u=Math.min(1, (now-t0)/dur);
+      const ease=u*u*(3-2*u);
+      setP(prev+(target-prev)*ease);
+      if(u<1) requestAnimationFrame(anim);
+    }
+    requestAnimationFrame(anim);
+  } else {
+    setP(target);
+  }
+})();
+</script></body></html>

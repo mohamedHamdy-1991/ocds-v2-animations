@@ -2,23 +2,25 @@
 <title>A summer evening — animated street</title>
 <link rel="stylesheet" href="site/crowd.css">
 <style>
-html,body{margin:0;background:#fff;color:#161616;font-family:system-ui}
-#scrollwrap{position:relative;height:620vh}
-#stage{position:sticky;top:0;height:100vh;overflow:hidden}
+html,body{margin:0;height:100vh;background:#fff;color:#161616;font-family:system-ui;overflow:hidden}
+#stage{position:fixed;inset:0;height:100vh;overflow:hidden;z-index:2;pointer-events:none}
 #cap{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:min(760px,88%);background:#ffffffdd;border-top:3px solid #1846A3;padding:14px 18px}
 #cap h2{font:400 26px/1.15 Georgia,serif;margin:0 0 6px}
 #cap p{margin:0;font-size:15px;color:#3a3a36}
+.crowd-story .crowd-steps,.crowd-story .crowd-first,.crowd-story .crowd-note{display:none!important}
+.crowd-story .crowd-stage{height:100vh!important}
+body.nocap #cap,body.nocap .crowd-caption{display:none!important}
 </style></head>
 <body>
-<div id="scrollwrap">
-  <div id="stage">
-    <div data-heat-crowd></div>
-    <div id="cap"><h2>A summer evening</h2><p>Along the same Leeds street, people are winding down for the night.</p></div>
-  </div>
+<div id="stage">
+  <div data-heat-crowd></div>
+  <div id="cap"><h2>A summer evening</h2><p>Along the same Leeds street, people are winding down for the night.</p></div>
 </div>
 <script src="site/crowd.js"></script>
 <script>
 (function(){
+  const qp=new URLSearchParams(location.search);
+  if(qp.get('nocap')==='1') document.body.classList.add('nocap');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const STEP=reduced?5200:3800;
   const BEATS=[
@@ -30,14 +32,40 @@ html,body{margin:0;background:#fff;color:#161616;font-family:system-ui}
     ["Same city. Different evenings.","Why does heat linger in one home while another cools? Start with the streets outside."]
   ];
   const cap=document.getElementById('cap');
+  const FIX=qp.get('beat');
+  function setBeatUI(n){
+    cap.querySelector('h2').textContent=BEATS[n][0];
+    cap.querySelector('p').textContent=BEATS[n][1];
+  }
+  function setP(val){
+    window.__CROWD_PROGRESS=val;
+    dispatchEvent(new Event('crowd-progress'));
+  }
+  if(FIX!==null){
+    const target=Math.min(BEATS.length-1, Math.max(0, parseInt(FIX,10)||0));
+    const prev=Math.max(0, target-1);
+    setBeatUI(target);
+    setP(prev);
+    if(target!==prev && !reduced){
+      const dur=600, tStart=performance.now();
+      function stepAnim(now){
+        const u=Math.min(1, (now-tStart)/dur);
+        const ease=u*u*(3-2*u);
+        setP(prev+(target-prev)*ease);
+        if(u<1) requestAnimationFrame(stepAnim);
+      }
+      requestAnimationFrame(stepAnim);
+    } else {
+      setP(target);
+    }
+    return;
+  }
   const t0=Date.now(); let last=-1;
   function tick(){
     const n=Math.floor((Date.now()-t0)/STEP)%BEATS.length;
     if(n===last) return; last=n;
-    const max=Math.max(0, document.documentElement.scrollHeight-innerHeight);
-    window.scrollTo(0, max*(n/(BEATS.length-1)));
-    cap.querySelector('h2').textContent=BEATS[n][0];
-    cap.querySelector('p').textContent=BEATS[n][1];
+    setP(n);
+    setBeatUI(n);
   }
   setInterval(tick,400); tick();
 })();

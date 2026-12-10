@@ -76,7 +76,7 @@
     }
 
     function draw() {
-      let p = progress();
+      let p = (typeof window.__CROWD_PROGRESS === 'number') ? window.__CROWD_PROGRESS : progress();
       if (motion.matches) p = Math.round(p);
       const lo = Math.floor(p);
       const hi = Math.min(lo + 1, stories.length - 1);
@@ -120,6 +120,7 @@
     }
     addEventListener('scroll', schedule, {passive:true});
     addEventListener('resize', schedule, {passive:true});
+    addEventListener('crowd-progress', schedule);
     motion.addEventListener('change',schedule);
     schedule();
   }

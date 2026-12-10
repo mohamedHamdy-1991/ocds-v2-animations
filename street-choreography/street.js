@@ -46,7 +46,9 @@
       const marker=Math.max(0,pinTop)+h*.19;
       const stops=beats.map(beat=>beat.getBoundingClientRect().top);
       let p=0;
-      if(marker>=stops.at(-1))p=stops.length-1;
+      if(typeof window.__STREET_PROGRESS==='number'){
+        p=Math.max(0,Math.min(stops.length-1,window.__STREET_PROGRESS));
+      }else if(marker>=stops.at(-1))p=stops.length-1;
       else for(let i=0;i<stops.length-1;i++){
         if(marker>=stops[i]&&marker<stops[i+1]){
           const local=(marker-stops[i])/(stops[i+1]-stops[i]);
@@ -107,6 +109,7 @@
     function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw();});}
     addEventListener('scroll',schedule,{passive:true});
     addEventListener('resize',schedule,{passive:true});
+    addEventListener('street-progress',schedule);
     reduced.addEventListener('change',schedule);
     cast.addEventListener('load',schedule);
     buildings.addEventListener('load',schedule);
